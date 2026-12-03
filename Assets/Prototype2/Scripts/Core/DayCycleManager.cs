@@ -434,6 +434,6 @@ namespace Baricovats.Prototype2
             return true;
         }
 
-        private static bool IsArtilleryDay(int day) => day == 1 || day == 3 || day == 6 || day == 9;
+        private static bool IsArtilleryDay(int day) => day == 2 || day == 3 || day == 6 || day == 9;
     }
 }

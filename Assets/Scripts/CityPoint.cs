@@ -17,11 +17,11 @@ public class CityPoint : MonoBehaviour, IPointerClickHandler
 
     private void OnEnable()
     {
-        if (Baricovats.Prototype2.GameStateManager.Instance != null)
-        {
-            Baricovats.Prototype2.GameStateManager.Instance.StateChanged += RefreshPrototype2Visual;
-            RefreshPrototype2Visual(Baricovats.Prototype2.GameStateManager.Instance.State);
-        }
+        SubscribeToStateChanges();
+        RefreshPrototype2Visual(
+            Baricovats.Prototype2.GameStateManager.Instance != null
+                ? Baricovats.Prototype2.GameStateManager.Instance.State
+                : null);
     }
 
     private void OnDisable()
@@ -32,8 +32,21 @@ public class CityPoint : MonoBehaviour, IPointerClickHandler
 
     private void Start()
     {
-        if (Baricovats.Prototype2.GameStateManager.Instance != null)
-            RefreshPrototype2Visual(Baricovats.Prototype2.GameStateManager.Instance.State);
+        SubscribeToStateChanges();
+        RefreshPrototype2Visual(
+            Baricovats.Prototype2.GameStateManager.Instance != null
+                ? Baricovats.Prototype2.GameStateManager.Instance.State
+                : null);
+    }
+
+    private void SubscribeToStateChanges()
+    {
+        var stateManager = Baricovats.Prototype2.GameStateManager.Instance;
+        if (stateManager == null)
+            return;
+
+        stateManager.StateChanged -= RefreshPrototype2Visual;
+        stateManager.StateChanged += RefreshPrototype2Visual;
     }
 
     private void RefreshPrototype2Visual(Baricovats.Prototype2.CityState state)
