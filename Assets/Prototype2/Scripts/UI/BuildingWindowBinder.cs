@@ -41,7 +41,10 @@ namespace Baricovats.Prototype2
         {
             if (title == null) return;
             title.text = DisplayName(building);
-            if (description != null) description.text = "Выберите действие здания.";
+            if (description != null)
+                description.text = building == BuildingId.Warehouse
+                    ? "Склад пополнит еду и добавит половину топлива для запуска котельной."
+                    : "Выберите действие здания.";
             SetButton(actionButtonA, ActionA(), true);
             SetButton(actionButtonB, ActionB(), ActionB() != BuildingActionId.CallExtraEvent || building == BuildingId.Factory);
             if (actionLabelA != null) actionLabelA.text = ActionLabel(ActionA());
@@ -114,7 +117,7 @@ namespace Baricovats.Prototype2
 
         private BuildingActionId ActionA() => building switch { BuildingId.Administration => BuildingActionId.CallExtraEvent, BuildingId.Warehouse => BuildingActionId.RestockFood, BuildingId.Factory => BuildingActionId.ProduceWeapons, _ => BuildingActionId.ActivateBoiler };
         private BuildingActionId ActionB() => building == BuildingId.Factory ? BuildingActionId.ProduceHousehold : BuildingActionId.CallExtraEvent;
-        private static string ActionLabel(BuildingActionId action) => action switch { BuildingActionId.CallExtraEvent => "Вызвать событие", BuildingActionId.RestockFood => "Пополнить провизию", BuildingActionId.ProduceWeapons => "Произвести оружие", BuildingActionId.ProduceHousehold => "Произвести бытовые вещи", _ => "Запустить котельную" };
+        private static string ActionLabel(BuildingActionId action) => action switch { BuildingActionId.CallExtraEvent => "Вызвать событие", BuildingActionId.RestockFood => "Пополнить запасы", BuildingActionId.ProduceWeapons => "Произвести оружие", BuildingActionId.ProduceHousehold => "Произвести бытовые вещи", _ => "Запустить котельную" };
         private static string DisplayName(BuildingId id) => id switch { BuildingId.Administration => "Администрация", BuildingId.Warehouse => "Склад", BuildingId.Factory => "Завод", _ => "Котельная" };
     }
 }

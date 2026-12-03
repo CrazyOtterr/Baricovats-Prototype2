@@ -340,32 +340,12 @@ namespace Baricovats.Prototype2
 
             if (factionManager != null)
             {
-                int civilBase = AmplifyReputationEffect(choice.civilianReputation);
-                int defenseBase = AmplifyReputationEffect(choice.defenseReputation);
-                int unionBase = AmplifyReputationEffect(choice.unionReputation);
-                int civilEffect = civilBase;
-                int defenseEffect = defenseBase;
-                int unionEffect = unionBase;
-
-                if (civilBase > 0)
-                {
-                    defenseEffect -= 2;
-                    unionEffect -= 2;
-                }
-                if (defenseBase > 0)
-                {
-                    civilEffect -= 2;
-                    unionEffect -= 2;
-                }
-                if (unionBase > 0)
-                {
-                    civilEffect -= 2;
-                    defenseEffect -= 2;
-                }
-
-                factionManager.ChangeReputation(FactionId.CivilianCouncil, civilEffect);
-                factionManager.ChangeReputation(FactionId.DefenseCommittee, defenseEffect);
-                factionManager.ChangeReputation(FactionId.NeighborUnion, unionEffect);
+                factionManager.ChangeReputation(FactionId.CivilianCouncil,
+                    AmplifyReputationEffect(choice.civilianReputation));
+                factionManager.ChangeReputation(FactionId.DefenseCommittee,
+                    AmplifyReputationEffect(choice.defenseReputation));
+                factionManager.ChangeReputation(FactionId.NeighborUnion,
+                    AmplifyReputationEffect(choice.unionReputation));
             }
 
             if (!string.IsNullOrEmpty(choice.flagToAdd))
@@ -426,9 +406,9 @@ namespace Baricovats.Prototype2
         private void CreateEvents()
         {
             allEvents.Add(Event("mandatory_artillery_day_1", "После обстрела", "Предписывается определить порядок действий после первого обстрела.", true,
-                Choice(front: -10, civil: -2),
-                Choice(food: -5, front: -5, union: -2),
-                Choice(front: -5, defense: 2), 1, 1));
+                Choice(weapons: -5, front: 8, civil: -3, defense: 5, union: -2),
+                Choice(front: -8, civil: 2, defense: -3, union: 1),
+                Choice(weapons: -3, front: 3, civil: -1, defense: 2, union: -1), 1, 1));
 
             var finalEvent = Event("mandatory_final_day_9", "Итоги кампании", "Предлагается утвердить итоговый акт девятидневной кампании.", true,
                 Choice(),
@@ -438,155 +418,155 @@ namespace Baricovats.Prototype2
             allEvents.Add(finalEvent);
 
             allEvents.Add(Event("main_food_shortage", "Выдача провизии", "Склад требует утвердить порядок выдачи запасов населению.", false,
-                Choice(food: 10, civil: 3, union: 2),
-                Choice(food: -5, defense: 3),
-                Choice(food: 5, union: 4), 2, 8));
+                Choice(food: -8, civil: 5, union: 4, defense: -1),
+                Choice(food: 3, civil: -4, union: -4, defense: 2),
+                Choice(food: -3, civil: 2, union: 1), 2, 8));
 
             allEvents.Add(Event("main_water_stop", "Вода и тепло", "Котельная требует утвердить меры приостановки отопления.", false,
-                Choice(fuel: -5, civil: 3, union: 2),
-                Choice(defense: 2, union: -3),
-                Choice(union: 4, fuel: -5), 2, 8));
+                Choice(fuel: 5, civil: -3, defense: 3, union: -5),
+                Choice(fuel: -5, civil: 3, defense: -2, union: 5),
+                Choice(fuel: -3, civil: 1, defense: -1, union: 1), 2, 8));
 
             allEvents.Add(Event("main_weapons_shortage", "Оружие для фронта", "Комитет Обороны требует утвердить срочную поставку оружия.", false,
-                Choice(weapons: -10, defense: 5, front: 10),
-                Choice(weapons: 5, defense: -3, civil: 2),
-                Choice(defense: 2, union: 2), 2, 8));
+                Choice(weapons: -10, front: 10, defense: 5, civil: -4, union: -2),
+                Choice(front: -8, defense: -4, civil: 2, union: 1),
+                Choice(weapons: -4, front: 3, defense: 2, civil: -1), 2, 8));
 
             allEvents.Add(Event("main_worker_fatigue", "Смены мастерских", "Рабочие требуют утвердить порядок дальнейших смен.", false,
-                Choice(household: 10, civil: 4),
-                Choice(household: -5, defense: 3),
-                Choice(union: 4, household: 5), 2, 8));
+                Choice(weapons: 5, household: -5, defense: 3, civil: -3, union: -4),
+                Choice(household: -3, defense: -2, civil: 4, union: 3),
+                Choice(weapons: 2, household: -2, defense: 1, civil: -1, union: -1), 2, 8));
 
             allEvents.Add(Event("main_front_collapse", "Снабжение фронта", "Штаб требует утвердить срочную поставку на фронт.", false,
-                Choice(weapons: -10, front: 10, defense: 5),
-                Choice(front: -10, defense: -4),
-                Choice(front: 5, union: 2), 3, 8));
+                Choice(weapons: -10, front: 12, defense: 5, civil: -4, union: -2),
+                Choice(front: -10, defense: -4, civil: 2, union: 1),
+                Choice(weapons: -3, front: 3, defense: 2, civil: -1), 3, 8));
 
             allEvents.Add(Event("main_union_low", "Требования Союза", "Союз Добрососедства требует утвердить новые гарантии районам.", false,
-                Choice(union: 8, food: -5),
-                Choice(union: -5, defense: 3),
-                Choice(union: 10, civil: -2), 2, 8));
+                Choice(food: -6, household: -3, union: 7, civil: 3, defense: -2),
+                Choice(union: -5, civil: -3, defense: 2),
+                Choice(food: -2, union: 2, civil: 1), 2, 8));
 
             allEvents.Add(Event("main_council_low", "Отчет по запасам", "Гражданский Совет требует подписать отчет о распределении провизии.", false,
-                Choice(civil: 8, food: -5),
-                Choice(civil: -4, defense: 3),
-                Choice(civil: 5, union: 2), 2, 8));
+                Choice(food: -6, civil: 7, union: 3, defense: -2),
+                Choice(food: 2, civil: -5, union: -3, defense: 2),
+                Choice(food: -2, civil: 2, union: 1), 2, 8));
 
             allEvents.Add(Event("main_defense_low", "Чрезвычайные полномочия", "Комитет Обороны требует утвердить порядок действий при нехватке оружия.", false,
-                Choice(defense: 8, weapons: -5),
-                Choice(defense: -5, civil: 3),
-                Choice(defense: 5, union: 2), 2, 8));
+                Choice(weapons: -5, front: 3, defense: 7, civil: -3, union: -2),
+                Choice(defense: -5, civil: 3, union: 2),
+                Choice(weapons: -2, defense: 2, civil: -1), 2, 8));
 
             allEvents.Add(Event("main_high_union", "Помощь районов", "Союз Добрососедства предлагает подписать акт о передаче запасов.", false,
-                Choice(union: 3, food: 10),
-                Choice(union: -2, weapons: 5),
-                Choice(union: 5, household: 5), 2, 8));
+                Choice(food: 8, household: 3, union: 5, civil: 3, defense: -1),
+                Choice(weapons: 5, union: -3, civil: -2, defense: 2),
+                Choice(food: 2, union: 2, civil: 1), 2, 8));
 
             allEvents.Add(Event("main_high_defense", "Мастерские для фронта", "Комитет Обороны предлагает утвердить план усиления фронта.", false,
-                Choice(defense: 3, weapons: 10, front: 5),
-                Choice(defense: -2, household: 10),
-                Choice(defense: 5, civil: -2), 2, 8));
+                Choice(weapons: 10, front: 5, household: -5, defense: 5, civil: -4, union: -2),
+                Choice(household: 8, defense: -4, civil: 3, union: 2),
+                Choice(weapons: 3, front: 2, household: -2, defense: 2, civil: -1, union: -1), 2, 8));
 
             allEvents.Add(Event("main_sabotage", "Недостача на складе", "Контрольная служба зафиксировала пропажу оборудования.", false,
-                Choice(civil: -3, union: 2, defense: 2),
-                Choice(civil: 3, union: -2),
-                Choice(union: 4, addFlag: "chain_inventory_started", delay: 2, followUp: "main_chain_inventory"), 2, 8));
+                Choice(defense: 4, civil: -3, union: -2, weapons: -2),
+                Choice(defense: -4, civil: 3, union: 1),
+                Choice(union: 1, defense: 1, addFlag: "chain_inventory_started", delay: 2, followUp: "main_chain_inventory"), 2, 8));
 
             allEvents.Add(Event("main_chain_inventory", "Проверка склада", "Комиссия требует подписать итоговый акт расследования.", false,
-                Choice(food: 5, civil: 2),
-                Choice(defense: 3, food: -3),
-                Choice(union: 4, addFlag: "chain_inventory_resolved"), 2, 9));
+                Choice(food: 5, civil: 3, union: 2, defense: -1),
+                Choice(food: -4, defense: 2, civil: -3, union: -2),
+                Choice(union: 2, civil: 1, addFlag: "chain_inventory_resolved"), 2, 9));
 
 
             allEvents.Add(Event("main_black_market", "Нелегальный обмен", "Администрация требует утвердить меры против черного рынка.", false,
-                Choice(food: 5, civil: -3),
-                Choice(defense: 4, union: -3),
-                Choice(union: 5, food: 3), 2, 8));
+                Choice(food: 5, civil: 3, defense: 2, union: -3),
+                Choice(food: -2, civil: -2, defense: -1, union: 4),
+                Choice(food: 1, civil: 1, union: 1), 2, 8));
 
             allEvents.Add(Event("main_workforce", "Рабочие для котельной", "Котельная требует подписать приказ о перераспределении рабочих.", false,
-                Choice(front: -5, union: 3),
-                Choice(front: 5, defense: 2),
-                Choice(union: 4, household: 4), 2, 8));
+                Choice(front: -5, household: -2, union: 4, civil: 2, defense: -2),
+                Choice(front: 5, defense: 3, civil: -2, union: -4),
+                Choice(front: -2, union: 2, civil: 1, defense: -1), 2, 8));
 
             allEvents.Add(Event("main_signal", "Радиосообщение с фронта", "Штаб передал на подпись приказ о проверке сообщения с фронта.", false,
-                Choice(defense: 4, front: 8),
-                Choice(civil: 3, union: 2),
-                Choice(union: 3, civil: 2), 2, 8));
+                Choice(front: 5, defense: 4, civil: -2, union: -1),
+                Choice(front: -3, defense: -3, civil: 2, union: 1),
+                Choice(front: 2, defense: 2, civil: -1), 2, 8));
 
             allEvents.Add(Event("main_shelling", "Уцелевшие запасы", "Комиссия предлагает утвердить порядок выдачи уцелевших запасов.", false,
-                Choice(food: 5, civil: 3),
-                Choice(weapons: 5, defense: 3),
-                Choice(union: 4), 2, 8));
+                Choice(food: 5, civil: 4, union: 2),
+                Choice(weapons: 5, defense: 4, civil: -2, union: -2),
+                Choice(food: 2, civil: 1, union: 1), 2, 8));
 
             allEvents.Add(Event("main_chain_front", "Разведывательная операция", "Разведка передала на подпись план рискованного снабжения.", false,
-                Choice(weapons: -8, front: 12, defense: 4, addFlag: "chain_supply_started", delay: 2, followUp: "main_chain_supply"),
-                Choice(front: -5, defense: -3),
-                Choice(union: 3, food: 5), 2, 8));
+                Choice(weapons: -8, front: 12, defense: 5, civil: -4, union: -3, addFlag: "chain_supply_started", delay: 2, followUp: "main_chain_supply"),
+                Choice(front: -5, defense: -3, civil: 2, union: 1),
+                Choice(weapons: -3, front: 3, defense: 2, civil: -1), 2, 8));
 
             allEvents.Add(Event("main_chain_supply", "Колонна снабжения", "Комиссия требует утвердить результат операции снабжения.", false,
-                Choice(weapons: 8, front: 5, defense: 3),
-                Choice(food: 5, civil: 3),
-                Choice(union: 4, addFlag: "chain_supply_resolved"), 2, 9));
+                Choice(weapons: 8, front: 5, defense: 4, civil: -2, union: -1),
+                Choice(food: 5, civil: 3, union: 2, defense: -3, front: -2),
+                Choice(union: 2, civil: 1, addFlag: "chain_supply_resolved"), 2, 9));
 
             allEvents.Add(Event("main_mobilization", "Мобилизация мастерских", "Комитет Обороны требует подписать приказ о военном режиме.", false,
-                Choice(weapons: 12, front: 8, defense: 5, household: -8),
-                Choice(household: 8, civil: 3, defense: -3),
-                Choice(union: 3, weapons: 4, household: -3), 3, 8));
+                Choice(weapons: 12, front: 8, defense: 6, civil: -5, union: -4, household: -8),
+                Choice(household: 8, civil: 4, union: 3, defense: -4),
+                Choice(weapons: 3, household: -3, defense: 2, civil: -1, union: -1), 3, 8));
 
             allEvents.Add(Event("main_hospital", "Перевод больницы", "Гражданский Совет требует утвердить акт о переводе больницы.", false,
-                Choice(civil: 5, household: 10, fuel: -5),
-                Choice(union: 3, civil: -3, household: -5),
-                Choice(union: 5, civil: 2, fuel: -3), 3, 8));
+                Choice(fuel: -5, household: -3, defense: 3, civil: -4, union: -5),
+                Choice(fuel: -3, household: -2, defense: -2, civil: 5, union: 5),
+                Choice(fuel: -2, civil: 2, union: 1, defense: -1), 3, 8));
 
             allEvents.Add(Event("extra_patrol", "Ночной патруль", "Администрация передала на подпись распоряжение об усилении патрулей.", false,
-                Choice(defense: 3, front: 3),
-                Choice(civil: 3),
-                Choice(union: 3, household: 3), 1, 8));
+                Choice(front: 2, defense: 3, civil: -2, union: -2),
+                Choice(defense: -2, civil: 3, union: 2),
+                Choice(defense: 1, civil: -1, union: -1), 1, 8));
 
             allEvents.Add(Event("extra_radio", "Местное радио", "Канцелярия требует подписать распоряжение для местного радио.", false,
-                Choice(union: 3),
-                Choice(defense: 3),
-                Choice(civil: 3), 1, 8));
+                Choice(civil: 3, union: 2),
+                Choice(defense: 3, civil: -2, union: -2),
+                Choice(civil: 1, union: 1), 1, 8));
 
             allEvents.Add(Event("extra_market", "Обмен запасами", "Торговцы передали на подпись распоряжение об обмене запасами.", false,
-                Choice(food: 5, fuel: -3),
-                Choice(fuel: 5, food: -3),
-                Choice(union: 4), 1, 8));
+                Choice(food: -3, fuel: 5, civil: -1, union: 2),
+                Choice(food: 5, fuel: -3, civil: 2, union: -1),
+                Choice(food: -1, fuel: -1, civil: 1, union: 1), 1, 8));
 
             allEvents.Add(Event("extra_lost_letter", "Переписка лидеров", "Комиссия передала на подпись акт о переписке лидеров районов.", false,
-                Choice(union: 3),
-                Choice(defense: 3),
-                Choice(civil: 3), 1, 8));
+                Choice(union: 3, civil: 2),
+                Choice(defense: 2, civil: -1, union: -2),
+                Choice(union: 2, civil: 1), 1, 8));
 
             allEvents.Add(Event("extra_storm", "Меры при непогоде", "Диспетчерская служба передала распоряжение о снабжении и связи.", false,
-                Choice(fuel: -3, civil: 2),
-                Choice(food: -3, union: 2),
-                Choice(defense: 2), 1, 8));
+                Choice(fuel: -3, food: -2, civil: 2, union: 3),
+                Choice(defense: 2, civil: -2, union: -3),
+                Choice(fuel: -1, civil: 1, union: 1), 1, 8));
 
             allEvents.Add(Event("extra_water_queue", "Очередь за водой", "Котельная передала распоряжение об организации очереди.", false,
-                Choice(union: 4),
-                Choice(civil: 3),
-                Choice(defense: 2), 1, 8));
+                Choice(union: 3, civil: 2),
+                Choice(defense: 3, civil: -2, union: -3),
+                Choice(civil: 1, union: 1), 1, 8));
 
             allEvents.Add(Event("extra_roof", "Ремонт крыш", "Комиссия передала акт о повреждении жилых домов.", false,
-                Choice(civil: 4, food: -3),
-                Choice(union: 3),
-                Choice(defense: 2), 1, 8));
+                Choice(household: -5, civil: 3, union: 4, defense: -1),
+                Choice(household: 3, civil: -2, union: -4, defense: 2),
+                Choice(household: -2, civil: 1, union: 2), 1, 8));
 
             allEvents.Add(Event("extra_workshop", "Ремонт инструмента", "Мастерская передала распоряжение о восстановлении инструмента.", false,
-                Choice(household: 5),
-                Choice(weapons: 3),
-                Choice(union: 3), 1, 8));
+                Choice(household: 5, civil: 2, union: 2),
+                Choice(weapons: 3, defense: 3, civil: -1, union: -2),
+                Choice(household: 2, civil: 1, union: 1), 1, 8));
 
             allEvents.Add(Event("extra_notice", "Объявление Совета", "Гражданский Совет передал распоряжение для районов.", false,
-                Choice(civil: 4),
-                Choice(union: 3),
-                Choice(defense: 2), 1, 8));
+                Choice(civil: 4, union: 2),
+                Choice(defense: 2, civil: -2, union: -1),
+                Choice(civil: 1, union: 1), 1, 8));
 
             allEvents.Add(Event("extra_night", "Ночная тревога", "Дежурная служба передала акт о тревоге в районе.", false,
-                Choice(defense: 3),
-                Choice(civil: 3),
-                Choice(union: 3), 1, 8));
+                Choice(front: 2, defense: 3, civil: -2, union: -2),
+                Choice(defense: -2, civil: 3, union: 2),
+                Choice(defense: 1, civil: -1, union: -1), 1, 8));
         }
 
         private static Prototype2EventData Event(string id, string title, string body, bool mandatory,

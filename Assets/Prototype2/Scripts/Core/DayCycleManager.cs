@@ -11,11 +11,17 @@ namespace Baricovats.Prototype2
         private bool delayedEventAtDayStart;
         private GameBalanceConfig Config => stateManager != null ? stateManager.config : null;
 
-        private void Awake() { Instance = this; stateManager = GetComponent<GameStateManager>(); }
+        private void Awake()
+        {
+            Instance = this;
+            stateManager = GameStateManager.Instance != null ? GameStateManager.Instance : GetComponent<GameStateManager>();
+        }
         private void Start() { BeginDay(); }
 
         public void BeginDay()
         {
+            if (stateManager == null)
+                stateManager = GameStateManager.Instance != null ? GameStateManager.Instance : GetComponent<GameStateManager>();
             if (stateManager == null) return;
             if (stateManager.State == null) stateManager.ResetCampaign();
             if (stateManager.State == null || stateManager.State.campaignEnded) return;
@@ -105,7 +111,7 @@ namespace Baricovats.Prototype2
         public bool TryUseAction(BuildingId id)
         {
             if (stateManager == null)
-                stateManager = GetComponent<GameStateManager>();
+                stateManager = GameStateManager.Instance != null ? GameStateManager.Instance : GetComponent<GameStateManager>();
 
             if (stateManager == null)
             {

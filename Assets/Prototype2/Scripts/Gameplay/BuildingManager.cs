@@ -8,7 +8,12 @@ namespace Baricovats.Prototype2
         private GameStateManager stateManager;
         private DayCycleManager dayCycle;
 
-        private void Awake() { Instance = this; stateManager = GetComponent<GameStateManager>(); dayCycle = GetComponent<DayCycleManager>(); }
+        private void Awake()
+        {
+            Instance = this;
+            stateManager = GameStateManager.Instance != null ? GameStateManager.Instance : GetComponent<GameStateManager>();
+            dayCycle = DayCycleManager.Instance != null ? DayCycleManager.Instance : GetComponent<DayCycleManager>();
+        }
 
         public bool TryAction(BuildingId id, BuildingActionId action)
         {
@@ -36,10 +41,12 @@ namespace Baricovats.Prototype2
             {
                 case BuildingActionId.RestockFood:
                     int foodProduction = config.warehouseFoodProduction;
+                    int fuelProduction = Mathf.CeilToInt(config.boilerFuelCost * 0.5f);
                     var civil = state.GetFaction(FactionId.CivilianCouncil);
                     if (civil != null && civil.reputation >= config.highReputationThreshold)
                         foodProduction += config.civilWarehouseFoodBonus;
                     state.food += foodProduction;
+                    state.fuel += fuelProduction;
                     break;
                 case BuildingActionId.ProduceWeapons: state.weapons += config.factoryWeaponsProduction; break;
                 case BuildingActionId.ProduceHousehold: state.householdGoods += config.factoryHouseholdProduction; break;
@@ -59,13 +66,13 @@ namespace Baricovats.Prototype2
         private bool EnsureDependencies()
         {
             if (stateManager == null)
-                stateManager = GetComponent<GameStateManager>();
+                stateManager = GameStateManager.Instance != null ? GameStateManager.Instance : GetComponent<GameStateManager>();
             if (dayCycle == null)
-                dayCycle = GetComponent<DayCycleManager>();
+                dayCycle = DayCycleManager.Instance != null ? DayCycleManager.Instance : GetComponent<DayCycleManager>();
 
             if (stateManager == null || dayCycle == null)
             {
-                Debug.LogError("Prototype2: GameStateManager or DayCycleManager is missing from the GameManager object.");
+                Debug.LogError("Prototype2: GameStateManager or DayCycleManager is missing from the active scene.");
                 return false;
             }
 
